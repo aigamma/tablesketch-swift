@@ -4,9 +4,17 @@ TableSketch is a small Swift app for exploring how tables fit together. It opens
 
 ![TableSketch showing the artists, albums, and tracks tables connected by their keys, with the six album records below.](docs/images/record-shop.png)
 
+## Try it on Windows
+
+1. Open the [release page](https://github.com/aigamma/tablesketch-swift/releases/latest). Under **Assets**, download `TableSketch-Windows-x64.zip` for a 64-bit Intel or AMD PC running Windows 10 or 11.
+2. Right-click the ZIP in File Explorer and choose **Extract All**.
+3. In the extracted folder, double-click **TableSketch.exe**. Keep the `core` folder next to it. The ZIP includes the Swift engine and runtime.
+
+The Windows interface uses Windows Forms. Both editions run the same Swift code for the sample data, CSV and spreadsheet imports, and field links. Windows saves your workspace in `%LOCALAPPDATA%\TableSketch\workspace.json`. [View the Windows screenshot](https://github.com/aigamma/tablesketch-swift/releases/download/v1.1.0/record-shop-windows.png).
+
 ## Try it on a Mac
 
-Download the [Mac app](https://github.com/aigamma/tablesketch-swift/releases/latest/download/TableSketch-macOS.zip) and unzip it. The app runs on Intel and Apple silicon Macs with macOS 14 or later. This demo build is ad hoc signed and has no Apple notarization.
+Open the [release page](https://github.com/aigamma/tablesketch-swift/releases/latest). Under **Assets**, download `TableSketch-macOS.zip`, unzip it, and open **TableSketch.app**. The app runs on Intel and Apple silicon Macs with macOS 14 or later. This demo build is ad hoc signed and has no Apple notarization.
 
 To run it from source, install Xcode 15 or later. From Terminal, run
 
@@ -42,4 +50,4 @@ To see why `spin_count` changed, find `inferType` in the [paste parser](Sources/
 swift test
 ```
 
-To change what appears on first launch, edit the [record shop data](Sources/DiagramCore/RecordShop.swift). The [workspace view](Sources/TableSketch/WorkspaceView.swift) controls how the diagram and records appear together.
+To change what appears on first launch, edit the [record shop data](Sources/DiagramCore/RecordShop.swift). The [Mac workspace view](Sources/TableSketch/WorkspaceView.swift) and the [Windows interface](windows) control how the diagram and records appear together.

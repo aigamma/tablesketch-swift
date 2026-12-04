@@ -1,0 +1,67 @@
+name: Verify TableSketch for Windows
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Swift 6.2.4 for x64
+        uses: compnerd/gha-setup-swift@397094e75494a93fa8d81db0268dbc8f5d6cf7c6 # v0.4.1
+        with:
+          swift-version: swift-6.2.4-release
+          swift-build: 6.2.4-RELEASE
+          build_arch: amd64
+          cache: true
+      - name: Run Swift tests on Windows
+        run: swift test
+      - name: Build the portable Windows app
+        run: ./scripts/package-windows.ps1 -OutputDirectory "$env:RUNNER_TEMP/artifacts"
+      - name: Exercise the extracted app without a Swift installation on PATH
+        shell: pwsh
+        run: |
+          $app = Join-Path $env:RUNNER_TEMP 'TableSketch extracted'
+          Expand-Archive -LiteralPath "$env:RUNNER_TEMP/artifacts/TableSketch-Windows-x64.zip" -DestinationPath $app
+          $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\WindowsPowerShell\v1.0"
+          if (Get-Command swift.exe -ErrorAction SilentlyContinue) { throw 'Swift is still on PATH.' }
+          $sample = '{"action":"sample"}' | & "$app/core/TableSketchCore.exe"
+          if ($LASTEXITCODE -ne 0) { throw "Packaged Swift core exited with $LASTEXITCODE." }
+          if (($sample | ConvertFrom-Json).document.tables.Count -ne 3) { throw 'Expected the three sample tables.' }
+
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./scripts/smoke-windows-workspace.ps1 -AppDirectory $app
+          if ($LASTEXITCODE -ne 0) { throw 'Windows workspace interaction failed.' }
+
+          $image = Join-Path $env:RUNNER_TEMP 'artifacts/workspace-windows.png'
+          $capture = Start-Process -FilePath "$app/TableSketch.exe" -ArgumentList '--screenshot', ('"' + $image + '"') -PassThru -WindowStyle Hidden
+          if (!$capture.WaitForExit(30000)) {
+            $capture.Kill()
+            throw 'Windows screenshot timed out.'
+          }
+          if ($capture.ExitCode -ne 0) { throw "Windows screenshot exited with $($capture.ExitCode)." }
+          Add-Type -AssemblyName System.Drawing
+          $preview = [Drawing.Image]::FromFile($image)
+          try {
+            if ($preview.Width -lt 900 -or $preview.Height -lt 550) { throw 'The workspace screenshot is too small.' }
+            Write-Output "Captured $($preview.Width) x $($preview.Height) from the packaged Windows app."
+          } finally { $preview.Dispose() }
+      - name: Upload Windows x64 app
+        uses: actions/upload-artifact@v4
+        with:
+          name: TableSketch-Windows
+          path: ${{ runner.temp }}/artifacts/TableSketch-Windows-x64.zip
+          if-no-files-found: error
+      - name: Upload Windows workspace screenshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: TableSketch-Windows-preview
+          path: ${{ runner.temp }}/artifacts/workspace-windows.png
+          if-no-files-found: error
