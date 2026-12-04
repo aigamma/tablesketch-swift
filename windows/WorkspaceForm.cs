@@ -210,6 +210,7 @@ public sealed class WorkspaceForm : Form
         tables.SelectedIndex = workspace.Document.tables.FindIndex(t => t.id == id);
         refreshing = false;
         board.SetModel(workspace.Document, selectedId);
+        if (board.Visible) board.RevealSelection();
         grid.SuspendLayout();
         try {
             grid.Rows.Clear();
@@ -239,6 +240,7 @@ public sealed class WorkspaceForm : Form
         recordsTab.ForeColor = diagram ? Studio.Muted : Studio.Violet;
         board.Visible = diagram;
         PerformLayout();
+        if (diagram) board.RevealSelection();
         header.Invalidate();
     }
 

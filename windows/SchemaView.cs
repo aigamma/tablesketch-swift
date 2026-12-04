@@ -41,6 +41,19 @@ internal sealed class SchemaView : ScrollableControl
         Invalidate();
     }
 
+    internal void RevealSelection()
+    {
+        Card active = cards.Find(c => c.Table.id == selectedId);
+        if (active == null || ClientSize.Width == 0 || ClientSize.Height == 0) return;
+        int x = -AutoScrollPosition.X, y = -AutoScrollPosition.Y;
+        int left = Studio.Px(active.Rect.Left - 12), top = Studio.Px(active.Rect.Top - 12);
+        int right = Studio.Px(active.Rect.Right + 12), bottom = Studio.Px(active.Rect.Bottom + 12);
+        if (left < x || right > x + ClientSize.Width) x = left;
+        if (top < y || bottom > y + ClientSize.Height) y = top;
+        if (x != -AutoScrollPosition.X || y != -AutoScrollPosition.Y)
+            AutoScrollPosition = new Point(Math.Max(0, x), Math.Max(0, y));
+    }
+
     protected override void OnResize(EventArgs e)
     {
         base.OnResize(e);
