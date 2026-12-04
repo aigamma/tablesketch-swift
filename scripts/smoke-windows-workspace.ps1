@@ -32,7 +32,7 @@ $saveName = 'TableSketch-smoke-' + [Guid]::NewGuid().ToString('N') + '.json'
 $savePath = Join-Path ([IO.Path]::GetTempPath()) $saveName
 
 try {
-    $workspace = [Activator]::CreateInstance($workspaceType, [object[]] @($savePath))
+    $workspace = $workspaceType::new([string] $savePath)
     Assert-Check ($workspace.Document.tables.Count -eq 3) 'The sample must have three tables.'
     Assert-Check ($workspace.Document.links.Count -eq 2) 'The sample must have two relationships.'
 
@@ -68,7 +68,7 @@ try {
     Assert-Rejected { $workspace.Link($id, 'spin_count', 'albums', 'id') } 'no match'
     Assert-Check ((ConvertTo-Json -InputObject $workspace.Document -Depth 20 -Compress) -ceq $expected) 'A rejected relationship changed the workspace.'
 
-    $reopened = [Activator]::CreateInstance($workspaceType, [object[]] @($savePath))
+    $reopened = $workspaceType::new([string] $savePath)
     Assert-Check ((ConvertTo-Json -InputObject $reopened.Document -Depth 20 -Compress) -ceq $expected) 'Reopening the saved workspace changed its contents.'
     Write-Output 'Packaged Windows workspace passed sample, import, linking, rejection, and persistence checks.'
 } finally {
