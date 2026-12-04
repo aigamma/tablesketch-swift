@@ -21,7 +21,7 @@ for arch in arm64 x86_64; do
     cp "$binaries/TableSketch" "$staging/TableSketch-$arch"
 done
 lipo -create "$staging/TableSketch-arm64" "$staging/TableSketch-x86_64" -output "$contents/MacOS/TableSketch"
-lipo -verify_arch arm64 x86_64 "$contents/MacOS/TableSketch"
+lipo "$contents/MacOS/TableSketch" -verify_arch arm64 x86_64
 
 cat > "$contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>

@@ -27,6 +27,11 @@ jobs:
           if-no-files-found: error
       - name: Package the universal Mac app
         run: bash scripts/package-macos.sh "$RUNNER_TEMP/package"
+      - name: Launch the archived app and check its window
+        run: |
+          ditto -x -k "$RUNNER_TEMP/package/TableSketch-macOS.zip" "$RUNNER_TEMP/extracted"
+          codesign --verify --strict "$RUNNER_TEMP/extracted/TableSketch.app"
+          swift scripts/smoke-launch.swift "$RUNNER_TEMP/extracted/TableSketch.app"
       - name: Upload Mac app
         uses: actions/upload-artifact@v4
         with:

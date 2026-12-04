@@ -62,7 +62,7 @@ private struct TableSketchApplication: App {
 
     var body: some Scene {
         Window("TableSketch", id: "workspace") {
-            WorkspaceView(document: Binding(get: { store.document }, set: store.update))
+            WorkspaceView(document: Binding(get: { store.document }, set: { store.update($0) }))
                 .frame(minWidth: 900, minHeight: 620)
                 .onAppear { NSApp.activate(ignoringOtherApps: true) }
                 .alert("Workspace storage", isPresented: Binding(

@@ -2,9 +2,13 @@
 
 TableSketch is a small Swift app for exploring how tables fit together. It opens on a fictional record shop. An album has one artist, a track belongs to one album, and a line on the diagram shows which fields connect them.
 
+![TableSketch showing the artists, albums, and tracks tables connected by their keys, with the six album records below.](docs/images/record-shop.png)
+
 ## Try it on a Mac
 
-Use macOS 14 or later with Xcode 15 or later. From Terminal, run
+Download the [Mac app](https://github.com/aigamma/tablesketch-swift/releases/latest/download/TableSketch-macOS.zip) and unzip it. The app runs on Intel and Apple silicon Macs with macOS 14 or later. This demo build is ad hoc signed and has no Apple notarization.
+
+To run it from source, install Xcode 15 or later. From Terminal, run
 
 ```sh
 git clone https://github.com/aigamma/tablesketch-swift.git
