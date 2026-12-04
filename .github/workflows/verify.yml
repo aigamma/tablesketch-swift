@@ -1,0 +1,35 @@
+name: Verify TableSketch
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test the model and importer
+        run: swift test
+      - name: Capture the sample workspace
+        run: swift run TableSketch --screenshot "$RUNNER_TEMP/preview/workspace.png"
+      - name: Upload native screenshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: TableSketch-preview
+          path: ${{ runner.temp }}/preview/workspace.png
+          if-no-files-found: error
+      - name: Package the universal Mac app
+        run: bash scripts/package-macos.sh "$RUNNER_TEMP/package"
+      - name: Upload Mac app
+        uses: actions/upload-artifact@v4
+        with:
+          name: TableSketch-macOS
+          path: ${{ runner.temp }}/package/TableSketch-macOS.zip
+          if-no-files-found: error
